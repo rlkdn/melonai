@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ORIENT AI">
+<meta property="og:title" content="ORIENT AI">
+<meta property="og:description" content="ORIENT AI — agente pessoal de inteligência artificial, gratuito e independente de provedor.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/assets/icon-512.png">
+<title>ORIENT AI</title>
+<meta name="description" content="ORIENT AI — agente pessoal de inteligência artificial, gratuito e independente de provedor.">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="sidebarOverlay" hidden></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" aria-label="Navegação e conversas">
+    <div class="sidebar-head">
+      <div class="agent-id" aria-label="ORIENT, seu agente pessoal">
+        <span class="agent-avatar" aria-hidden="true"><img class="orient-symbol" src="/assets/orient-symbol.png" alt=""></span>
+        <span class="agent-meta">
+          <span class="agent-name"><span id="brandName">ORIENT</span><span class="brand-ai">AI</span></span>
+          <span id="agentStatus" class="agent-status"><span class="status-dot" aria-hidden="true"></span>verificando provedor…</span>
+        </span>
+      </div>
+      <button id="collapseBtn" class="icon-btn" title="Recolher barra lateral" aria-label="Recolher barra lateral">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/></svg>
+      </button>
+    </div>
+
+    <button id="newChatBtn" class="new-chat-btn" title="Nova conversa (Ctrl+Shift+O)">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Nova conversa</span>
+      <kbd aria-hidden="true">⇧⌘O</kbd>
+    </button>
+
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="Pesquisar conversas" aria-label="Pesquisar conversas">
+      <kbd aria-hidden="true">⌘K</kbd>
+    </div>
+
+    <nav class="main-nav" aria-label="Principal">
+      <button class="nav-item active" data-nav="chats" aria-current="page">
+        <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
+        <span>Conversas</span>
+      </button>
+      <button class="nav-item" data-nav="projects">
+        <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+        <span>Meus projetos</span>
+      </button>
+      <button class="nav-item" data-nav="library">
+        <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+        <span>Biblioteca</span>
+      </button>
+      <button class="nav-item" data-nav="models">
+        <span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>
+        <span>Explorar modelos</span>
+      </button>
+    </nav>
+
+    <p class="nav-label">Agente pessoal</p>
+    <nav class="main-nav agent-nav" aria-label="Agente pessoal">
+      <button class="nav-item" data-nav="goals"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span><span>Objetivos</span></button>
+      <button class="nav-item" data-nav="tasks"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6.5 2 2 3.5-4"/><path d="M12 6h8.5"/><path d="m3.5 12.5 2 2 3.5-4"/><path d="M12 12h8.5"/><path d="m3.5 18.5 2 2 3.5-4"/><path d="M12 18h8.5"/></svg></span><span>Tarefas e lembretes</span></button>
+      <button class="nav-item" data-nav="schedules"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span>Agendamentos</span></button>
+      <button class="nav-item" data-nav="skills"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7Z"/></svg></span><span>Habilidades</span></button>
+      <button class="nav-item" data-nav="agentMemory"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a3.8 3.8 0 0 0-3.8 3.8c-1.6.5-2.7 2-2.7 3.8 0 1.2.5 2.3 1.4 3-.3.6-.4 1.2-.4 1.9a3.9 3.9 0 0 0 5.5 3.5Z"/><path d="M12 3.5a3.8 3.8 0 0 1 3.8 3.8c1.6.5 2.7 2 2.7 3.8 0 1.2-.5 2.3-1.4 3 .3.6.4 1.2.4 1.9a3.9 3.9 0 0 1-5.5 3.5Z"/><path d="M12 3.5V20"/></svg></span><span>Memória do agente</span></button>
+      <button class="nav-item" data-nav="files"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h7.5L19 8v13.5H6Z"/><path d="M13.5 2.5V8H19"/></svg></span><span>Arquivos e artefatos</span></button>
+      <button class="nav-item" data-nav="inbox"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5 3h5L17 12h4"/><path d="M5.5 4.5h13L21 12v6.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5V12Z"/></svg></span><span>Atividade</span><span id="inboxBadge" class="badge" hidden></span></button>
+      <button class="nav-item" data-nav="connectors"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3.5M15 7V3.5M6.5 7h11V11a5.5 5.5 0 0 1-11 0Z"/><path d="M12 16.5V21"/></svg></span><span>Conectores</span></button>
+    </nav>
+
+    <div class="history-head">
+      <p class="nav-label">Recentes</p>
+      <button id="archivedToggle" class="archived-toggle" aria-pressed="false" title="Mostrar conversas arquivadas">
+        Arquivadas <span id="archivedCount" class="badge"></span>
+      </button>
+    </div>
+    <div id="projectFilterChip" class="project-filter" hidden>
+      <span id="projectFilterName"></span>
+      <button id="projectFilterClear" aria-label="Limpar filtro de projeto">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <nav id="chatList" class="chat-list" aria-label="Histórico de conversas"></nav>
+
+    <div class="sidebar-foot">
+      <button id="profileBtn" class="profile-btn" aria-haspopup="menu" aria-expanded="false" title="Perfil e opções">
+        <span id="profileAvatar" class="avatar user-avatar" aria-hidden="true"></span>
+        <span class="profile-meta">
+          <span id="profileName">Perfil local</span>
+          <small>Perfil local · neste aparelho</small>
+        </span>
+        <span class="profile-chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5-5 5 5"/><path d="m7 14 5 5 5-5"/></svg>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Área principal -->
+  <main id="main">
+    <header id="topbar">
+      <button id="openSidebarBtn" class="icon-btn" title="Abrir barra lateral" aria-label="Abrir barra lateral">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/></svg>
+      </button>
+      <img class="topbar-symbol orient-symbol" src="/assets/orient-symbol.png" alt="" aria-hidden="true">
+      <div class="topbar-title-wrap">
+        <h2 id="topChatTitle" class="topbar-title">ORIENT</h2>
+        <button id="chatOptionsBtn" class="icon-btn small" title="Opções da conversa" aria-label="Opções da conversa" aria-haspopup="menu" aria-expanded="false" hidden>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+        </button>
+      </div>
+      <div class="topbar-spacer"></div>
+      <span id="providerPill" class="provider-pill" title="Estado do provedor de IA"></span>
+      <div class="mode-wrap">
+        <label class="sr-only" for="modeSelect">Modo de inteligência</label>
+        <select id="modeSelect" class="sr-only" tabindex="-1" aria-hidden="true">
+          <option value="fast">Rápido</option>
+          <option value="smart" selected>Inteligente</option>
+          <option value="reasoning">Raciocínio avançado</option>
+          <option value="search">Pesquisa</option>
+          <option value="code">Programador</option>
+        </select>
+        <button id="modePillBtn" class="mode-pill" aria-haspopup="menu" aria-expanded="false" title="Modo e modelo">
+          <span id="modePillIcon" class="mode-pill-icon" aria-hidden="true"></span>
+          <span class="mode-pill-text"><span id="modePillLabel">Inteligente</span><small id="modelLabel" class="model-label"></small></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <button id="fullscreenBtn" class="icon-btn" title="Abrir em tela cheia (Ctrl+Shift+F)" aria-label="Abrir em tela cheia" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+      <button id="topAvatarBtn" class="avatar-btn" title="Perfil e opções" aria-label="Perfil e opções" aria-haspopup="menu" aria-expanded="false">
+        <span id="topAvatar" class="avatar user-avatar" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <div id="providerBanner" class="provider-banner" hidden>
+      <strong>Provedor de IA não configurado.</strong>
+      <span>A ORIENT não usa respostas prontas: o padrão é o Ollama local — instale em
+      <code>ollama.com</code>, rode <code>ollama pull qwen3:8b</code> na mesma máquina do servidor e
+      reinicie com <code>npm start</code>. Passo a passo (e alternativas) no README.</span>
+    </div>
+    <div id="searchBanner" class="provider-banner search-banner" hidden>
+      <strong>Modo Pesquisa sem busca configurada.</strong>
+      <span>Falta <code>SEARCH_API_KEY</code> no servidor, então as respostas não terão fontes da internet (e nada será inventado). Veja o README.</span>
+    </div>
+
+    <section id="scrollArea">
+      <div id="welcome">
+        <img class="welcome-symbol orient-symbol" src="/assets/orient-symbol.png" alt="" aria-hidden="true">
+        <h1 id="greeting">Bom ter você por aqui.</h1>
+        <p id="greetingSub" class="greeting-sub">Em que posso ajudar hoje?</p>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+    </section>
+
+    <footer id="composerWrap">
+      <div id="attachments" class="attachments" hidden></div>
+      <div id="composer">
+        <button id="attachBtn" class="icon-btn composer-btn attach-btn" title="Anexar arquivo (texto, código, CSV, JSON ou imagem)" aria-label="Anexar arquivo">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <input id="fileInput" type="file" multiple hidden
+               accept="image/png,image/jpeg,image/gif,image/webp,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.java,.c,.cpp,.go,.rs,.rb,.php,.sh,.xml,.yml,.yaml,text/*">
+        <button id="toolsBtn" class="icon-btn composer-btn" title="Ferramentas e modo" aria-label="Ferramentas e modo" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h9M17.5 8H20M4 16h3.5M12 16h8"/><circle cx="15" cy="8" r="2.4"/><circle cx="9.5" cy="16" r="2.4"/></svg>
+        </button>
+        <textarea id="input" rows="1" placeholder="Pergunte qualquer coisa à Orient..." aria-label="Mensagem"></textarea>
+        <button id="micBtn" class="icon-btn composer-btn" title="Falar (entrada de voz)" aria-label="Entrada de voz">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button id="sendBtn" class="send-btn" title="Enviar (Enter)" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+        <button id="stopBtn" class="send-btn stop" title="Parar geração" aria-label="Parar geração" hidden>
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+        </button>
+        <div id="toolsMenu" class="dropdown tools-menu" role="menu" hidden></div>
+      </div>
+      <div id="suggestions" class="suggestions"></div>
+      <p class="composer-hint">Enter envia · Shift+Enter quebra linha · A ORIENT pode errar — confira informações importantes.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- Menus flutuantes -->
+<div id="profileMenu" class="dropdown profile-menu" role="menu" hidden></div>
+<div id="modeMenu" class="dropdown mode-menu" role="menu" hidden></div>
+<div id="chatMenu" class="dropdown chat-menu" role="menu" hidden></div>
+
+<!-- Painéis: projetos / biblioteca / modelos / agente -->
+<div id="panelOverlay" class="modal-overlay" hidden>
+  <div class="modal panel-modal" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="modal-head">
+      <span id="panelIcon" class="modal-head-icon" aria-hidden="true"></span>
+      <h2 id="panelTitle">Painel</h2>
+      <button id="panelClose" class="icon-btn" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div id="panelBody" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Configurações -->
+<div id="settingsOverlay" class="modal-overlay" hidden>
+  <div class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <span class="modal-head-icon" aria-hidden="true"><img class="settings-symbol orient-symbol" src="/assets/orient-symbol.png" alt=""></span>
+      <h2 id="settingsTitle">Configurações</h2>
+      <button id="settingsClose" class="icon-btn" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <section class="settings-section" id="settingsProfile">
+        <h3>Perfil</h3>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setName">Seu nome</label><small>Usado na saudação e no avatar.</small></div>
+          <input id="setName" class="setting-control" type="text" maxlength="60" placeholder="Ex.: Daniel">
+        </div>
+        <p class="muted">Sem conta e sem nuvem: conversas e projetos ficam no <em>localStorage</em> deste
+        navegador; a memória e o estado do agente ficam em <code>data/</code> no servidor local.
+        Login/sincronização estão no roadmap do README.</p>
+      </section>
+
+      <section class="settings-section">
+        <h3>Agente</h3>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setAgentName">Nome do agente</label><small>Como ele se apresenta nas conversas.</small></div>
+          <input id="setAgentName" class="setting-control" type="text" maxlength="40" placeholder="ORIENT">
+        </div>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setTools">Ferramentas do agente</label><small>Memória, arquivos, objetivos, delegação e mais.</small></div>
+          <label class="switch" aria-label="Ferramentas do agente ativas"><input id="setTools" type="checkbox"><span class="track"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setMaxSteps">Limite de passos</label><small>Passos do agente por resposta (1–20).</small></div>
+          <input id="setMaxSteps" class="setting-control narrow" type="number" min="1" max="20" step="1">
+        </div>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setProactivity">Proatividade</label><small>Resumo do dia na caixa de entrada.</small></div>
+          <label class="switch" aria-label="Proatividade ativa"><input id="setProactivity" type="checkbox"><span class="track"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setProactiveTime">Horário do resumo</label><small>Agendamentos só rodam com o servidor ligado.</small></div>
+          <input id="setProactiveTime" class="setting-control narrow" type="time">
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Aparência</h3>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setTheme">Tema</label><small>Escuro Obsidian, claro ou seguindo o sistema.</small></div>
+          <select id="setTheme" class="setting-control">
+            <option value="dark">Escuro (Obsidian)</option>
+            <option value="light">Claro</option>
+            <option value="auto">Automático (sistema)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setPersonality">Personalidade</label><small>Tom padrão das respostas.</small></div>
+          <select id="setPersonality" class="setting-control">
+            <option value="equilibrada">Equilibrada</option>
+            <option value="direta">Direta</option>
+            <option value="amigavel">Amigável</option>
+            <option value="criativa">Criativa</option>
+            <option value="tecnica">Técnica</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Voz</h3>
+        <div class="setting-row">
+          <div class="setting-text"><label for="setVoice">Ler respostas em voz alta</label><small>Automaticamente, ao terminar de gerar.</small></div>
+          <label class="switch" aria-label="Ler respostas em voz alta automaticamente"><input id="setVoice" type="checkbox"><span class="track"></span></label>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Memória (navegador)</h3>
+        <p class="muted">O que estiver aqui é enviado como contexto em toda conversa. Você controla tudo: adicione, edite ou exclua.</p>
+        <div id="memoryList"></div>
+        <div class="memory-add">
+          <input id="memoryInput" type="text" maxlength="500" placeholder="Ex.: Prefiro respostas em português e exemplos de código em JavaScript">
+          <button id="memoryAddBtn" class="btn">Lembrar</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Dados</h3>
+        <p id="providerInfo" class="muted">Verificando…</p>
+        <div class="btn-row">
+          <button id="exportJsonBtn" class="btn">Exportar conversas (JSON)</button>
+          <button id="exportMdBtn" class="btn">Exportar conversa atual (Markdown)</button>
+          <button id="wipeBtn" class="btn danger">Apagar todos os dados locais</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

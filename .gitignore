@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.local
+*.log
+.DS_Store
+dist/
+coverage/
+# Dados do agente pessoal (memória, estado, arquivos) — nunca versionar
+data/
