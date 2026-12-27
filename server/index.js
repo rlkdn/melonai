@@ -275,7 +275,7 @@ function serveStatic(req, res, pathname) {
 }
 
 /* ------------------------------------------------------------------ */
-const server = http.createServer(async (req, res) => {
+async function requestHandler(req, res) {
   securityHeaders(res);
   let url;
   try { url = new URL(req.url, 'http://localhost'); } catch { res.writeHead(400); return res.end(); }
@@ -312,14 +312,22 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/api/')) return sendJson(res, 404, { error: 'Rota não encontrada.' });
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   return serveStatic(req, res, decodeURIComponent(url.pathname));
-});
+}
 
-agent.startScheduler();
-server.listen(PORT, () => {
+const server = http.createServer(requestHandler);
+
+// Local: sobe o servidor e o agendador. Na Vercel (api/index.js importa
+// este módulo), só o handler é usado, sem listen nem scheduler.
+if (require.main === module) {
+  agent.startScheduler();
+  server.listen(PORT, () => {
   console.log(`ORIENT AI rodando em http://localhost:${PORT}`);
   console.log(providerConfigured()
     ? `   Provedor: ${AI_BASE_URL}${IS_OLLAMA ? ' (Ollama local)' : ''} · modelo: ${MODELS.smart} · visão: ${VISION_MODEL || '—'}`
     : '   ⚠️  Provedor sem chave configurada — veja .env.example (padrão: Ollama local, sem chave).');
   console.log(SEARCH_API_KEY ? '   Pesquisa web: ativa (Tavily).' : '   Pesquisa web: desativada (sem SEARCH_API_KEY).');
-  console.log('   Agente pessoal: memória em data/, ferramentas, habilidades, agendamentos (só com o servidor ligado).');
-});
+    console.log('   Agente pessoal: memória em data/, ferramentas, habilidades, agendamentos (só com o servidor ligado).');
+  });
+}
+
+module.exports = requestHandler;

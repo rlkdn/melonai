@@ -114,6 +114,18 @@ requisições/minuto e 50/dia** — gratuito, mas não ilimitado.
 A chave vive **só no servidor** (`.env`, que está no `.gitignore`): nunca vai
 para o repositório nem para o navegador.
 
+### Deploy na Vercel
+
+O projeto já vem pronto: `api/index.js` expõe o servidor como função
+serverless e `vercel.json` roteia tudo para ela (interface, `/api/chat`,
+`/api/agent/*` e a logo embutida). Importe o repositório na Vercel e
+configure as variáveis do provedor em nuvem (ex.: `AI_BASE_URL`,
+`AI_API_KEY`, `AI_MODEL`) em Settings → Environment Variables — o Ollama
+local não é alcançável de lá. Limites honestos do serverless: os dados do
+agente ficam em `/tmp` (efêmeros entre instâncias, sem persistência
+garantida) e agendamentos/proatividade não rodam em segundo plano; para
+memória durável e scheduler, rode local ou numa VPS.
+
 ## O que já funciona (v1)
 
 - **Tela inicial** minimalista, fundo limpo sem logo, saudação "Bom ter você

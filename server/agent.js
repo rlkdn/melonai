@@ -85,7 +85,10 @@ const DEFAULT_STATE = () => ({
 
 function createAgent(opts) {
   const ROOT = opts.root;
-  const DATA_DIR = path.join(ROOT, 'data');
+  // Na Vercel o disco do projeto é somente leitura: dados vão para /tmp
+  // (efêmeros entre instâncias). Localmente, data/ ao lado do projeto.
+  const DATA_DIR = process.env.ORIENT_DATA_DIR
+    || (process.env.VERCEL ? '/tmp/orient-data' : path.join(ROOT, 'data'));
   const WORKSPACE_DIR = path.join(DATA_DIR, 'workspace');
   const ARTIFACTS_DIR = path.join(DATA_DIR, 'artifacts');
   const SKILLS_DIR = path.join(ROOT, 'skills');
