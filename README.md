@@ -79,6 +79,35 @@ Modelos menores para máquinas fracas: `ollama pull qwen3:4b` (ou `qwen3:1.7b`)
 e `AI_MODEL=qwen3:4b npm start`. Veja `.env.example` para todas as opções
 (modelo por modo: `AI_MODEL_FAST`, `AI_MODEL_CODE`, etc.).
 
+## Instalar como app (PWA)
+
+A ORIENT é um **app instalável**: abre em tela cheia, sem barra do
+navegador, com ícone próprio, tela de abertura com o símbolo orbital e a
+interface disponível offline (a conversa em si precisa de internet e do
+servidor/provedor acessível). Requer **HTTPS** (ou `localhost`).
+
+- **Android / Chrome**: abra o endereço da ORIENT, toque em **Instalar**
+  no convite da tela inicial (ou menu ⋮ → **Instalar app**). Também há
+  **Instalar app** no menu de perfil.
+- **iPhone / Safari**: toque em **Compartilhar** → **Adicionar à Tela de
+  Início**. O iOS não mostra convite automático; o passo é manual mesmo.
+- **Desktop (Chrome/Edge)**: ícone de instalar na barra de endereço, ou
+  menu de perfil → **Instalar app**.
+
+No celular, a experiência é a de app: tela inicial preta com saudação
+pelo horário e seu nome, ações rápidas do agente, "Toque para digitar"
+abrindo a escrita em tela cheia com a orbe orbital, gaveta de conversas
+por gesto (arrastar da borda esquerda; arrastar a gaveta fecha) e
+painéis como folhas deslizantes. O clima na tela inicial só aparece com
+dado real (geolocalização permitida + Open-Meteo, sem chave); sem
+permissão, nada é inventado. Atalhos do app instalado: **Nova conversa**
+e **Biblioteca** (pressionar e segurar o ícone, onde o sistema suporta).
+
+Limites honestos: offline a interface e o histórico local abrem, mas
+responder exige conexão com o servidor e o provedor de IA; no iOS a
+instalação depende do Safari e alguns recursos (convite automático,
+atalhos) não existem; notificações push ainda não fazem parte.
+
 ## ⚠️ Hospedar online (leia antes)
 
 Com Ollama, **o servidor precisa alcançar uma máquina com Ollama rodando**.

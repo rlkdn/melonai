@@ -379,7 +379,7 @@ function newChat() {
   renderSidebar();
   renderMessages();
   closeSidebarMobile();
-  $('#input').focus();
+  if (!IS_MOBILE()) $('#input').focus();
 }
 
 /* ------------------------------------------------------------------ */
@@ -392,6 +392,7 @@ function renderMessages() {
   $('#welcome').hidden = has;
   $('#main').classList.toggle('is-welcome', !has);
   const box = $('#messages');
+  if (typeof syncMobileHome === 'function') syncMobileHome();
   if (!has) { box.innerHTML = ''; return; }
   box.innerHTML = chat.messages.map((m, idx) => messageHtml(m, idx)).join('');
   bindMessageActions();
@@ -583,6 +584,7 @@ function apiMessages(chat) {
 }
 
 async function send() {
+  if (!navigator.onLine) { toast('Sem conexão: a interface abre offline, mas a ORIENT precisa de internet para responder.'); return; }
   const input = $('#input');
   const text = input.value.trim();
   if ((!text && !state.attachments.length) || state.generating) return;
@@ -701,7 +703,9 @@ async function generate() {
       if (!assistant.content) assistant.error = 'Geração interrompida.';
       else assistant.warnings.push('Geração interrompida por você — resposta parcial acima.');
     } else {
-      assistant.error = 'Não consegui falar com o servidor do Orient AI. Ele está rodando? (npm start)';
+      assistant.error = navigator.onLine
+        ? 'Não consegui falar com o servidor do Orient AI. Ele está rodando? (npm start)'
+        : 'Sem conexão: a ORIENT precisa de internet para responder. Sua mensagem ficou salva na conversa.';
     }
   } finally {
     state.generating = false;
@@ -711,7 +715,7 @@ async function generate() {
     chat.updatedAt = Date.now();
     save(); renderSidebar(); renderMessages(); updateComposerState();
     if (state.settings.voiceAuto && assistant.content) speak(assistant.content);
-    $('#input').focus();
+    if (!IS_MOBILE()) $('#input').focus();
   }
 }
 
@@ -904,6 +908,7 @@ function renderProfile() {
   const initial = name ? esc(name[0].toUpperCase()) : ICONS.user;
   $('#profileAvatar').innerHTML = initial;
   $('#topAvatar').innerHTML = initial;
+  if (typeof renderMobileGreeting === 'function') renderMobileGreeting();
   const brand = $('#brandName');
   if (brand) brand.textContent = (state.settings.agentName || 'ORIENT').toUpperCase();
   renderTopbar();
@@ -1145,6 +1150,8 @@ function updateInboxBadge(n) {
   if (!badge) return;
   badge.hidden = !n;
   badge.textContent = n > 99 ? '99+' : String(n || '');
+  const dot = $('#mhDot');
+  if (dot) dot.hidden = !n;
 }
 async function loadAgentState() {
   try {
@@ -1532,6 +1539,7 @@ function openProfileMenu(anchor, above = false) {
     ${themeItem('light', 'sun', 'Claro')}
     ${themeItem('auto', 'monitor', 'Automático')}
     <div class="menu-sep"></div>
+    ${!IS_STANDALONE() ? `<button class="menu-item" data-profile-act="install" role="menuitem"><span class="menu-ic">${ICONS.download}</span><span>Instalar app</span><small class="menu-hint">tela cheia</small></button>` : ''}
     <button class="menu-item" data-profile-act="export" role="menuitem"><span class="menu-ic">${ICONS.download}</span><span>Exportar conversas</span><small class="menu-hint">JSON</small></button>
     <button class="menu-item danger" data-profile-act="wipe" role="menuitem"><span class="menu-ic">${ICONS.trash}</span><span>Apagar dados locais</span></button>`;
   if (!openDropdown(menu, anchor, { align: above ? 'left' : 'right', above })) return;
@@ -1549,6 +1557,7 @@ function openProfileMenu(anchor, above = false) {
     if (act === 'edit') openSettings(true);
     else if (act === 'settings') openSettings();
     else if (act === 'agentMemory' || act === 'connectors') { openPanel(act); closeSidebarMobile(); }
+    else if (act === 'install') promptInstall();
     else if (act === 'export') exportAllJson();
     else if (act === 'wipe') wipeLocalData();
   }));
@@ -1645,6 +1654,308 @@ async function toggleFullscreen() {
     toast('Não consegui abrir em tela cheia neste navegador.');
   }
   syncFullscreenBtn();
+}
+
+/* ------------------------------------------------------------------ */
+/* App instalável (PWA) + experiência mobile das referências           */
+/* ------------------------------------------------------------------ */
+const IS_MOBILE = () => window.matchMedia('(max-width: 820px)').matches;
+const IS_STANDALONE = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.matchMedia('(display-mode: fullscreen)').matches ||
+  navigator.standalone === true;
+const IS_IOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let deferredInstallPrompt = null;
+
+function registerServiceWorker() {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    if (!window.isSecureContext) return; // https ou localhost
+    if (window.top !== window.self) return; // prévia em iframe: não registrar
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  } catch { /* sem SW o app segue funcionando no navegador */ }
+}
+
+function installDismissed() {
+  try { return localStorage.getItem('orient.installDismissed') === '1'; } catch { return false; }
+}
+function canOfferInstall() {
+  return !IS_STANDALONE() && !installDismissed() && (Boolean(deferredInstallPrompt) || IS_IOS());
+}
+function refreshInstallUI() {
+  const card = $('#installCard');
+  if (card) {
+    card.hidden = !canOfferInstall();
+    const hint = $('#installHint');
+    if (hint && IS_IOS() && !deferredInstallPrompt) {
+      hint.textContent = 'No Safari: Compartilhar → Adicionar à Tela de Início.';
+    }
+  }
+}
+async function promptInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try {
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') toast('ORIENT instalada. Bem-vindo ao app.');
+    } catch { /* usuário fechou o diálogo */ }
+    deferredInstallPrompt = null;
+    refreshInstallUI();
+  } else if (IS_IOS()) {
+    toast('No Safari: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+  } else {
+    toast('Neste navegador: menu ⋮ → "Instalar app" ou "Adicionar à tela inicial".');
+  }
+}
+function setupInstall() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    refreshInstallUI();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    try { localStorage.setItem('orient.installDismissed', '1'); } catch {}
+    refreshInstallUI();
+    toast('ORIENT instalada. Bem-vindo ao app.');
+  });
+  const btn = $('#installBtn');
+  if (btn) btn.addEventListener('click', promptInstall);
+  const dismiss = $('#installDismiss');
+  if (dismiss) dismiss.addEventListener('click', () => {
+    try { localStorage.setItem('orient.installDismissed', '1'); } catch {}
+    refreshInstallUI();
+  });
+  refreshInstallUI();
+}
+
+/* Splash breve: some assim que a interface está pronta. */
+function hideSplash() {
+  const splash = $('#splash');
+  if (!splash) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => {
+    splash.classList.add('done');
+    setTimeout(() => splash.remove(), reduced ? 0 : 500);
+  }, reduced ? 0 : 450);
+}
+
+/* Saudação da home mobile por horário, com o nome salvo. */
+function renderMobileGreeting() {
+  const hour = new Date().getHours();
+  const line = hour >= 5 && hour < 12 ? 'Bom dia,' : hour >= 12 && hour < 18 ? 'Boa tarde,' : 'Boa noite,';
+  const name = state.settings.name.trim();
+  const lineEl = $('#mhGreetLine');
+  const nameEl = $('#mhGreetName');
+  if (lineEl) lineEl.textContent = line;
+  if (nameEl) nameEl.textContent = name || 'bem-vindo';
+  const avatar = $('#mhAvatar');
+  if (avatar) avatar.innerHTML = name ? esc(name[0].toUpperCase()) : ICONS.user;
+}
+
+/* Clima real (Open-Meteo, sem chave) — só com geolocalização permitida.
+   Sem permissão ou sem dado, o bloco simplesmente não aparece. */
+let weatherTried = false;
+function loadWeather() {
+  if (weatherTried || !IS_MOBILE() || !('geolocation' in navigator)) return;
+  weatherTried = true;
+  const show = (temp) => {
+    const box = $('#mhWeather');
+    const el = $('#mhTemp');
+    if (!box || !el || typeof temp !== 'number') return;
+    el.textContent = `${Math.round(temp)}°C`;
+    box.hidden = false;
+  };
+  try {
+    const cached = JSON.parse(localStorage.getItem('orient.weather') || 'null');
+    if (cached && Date.now() - cached.at < 30 * 60 * 1000) show(cached.temp);
+  } catch {}
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    try {
+      const { latitude, longitude } = pos.coords;
+      const res = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(3)}&longitude=${longitude.toFixed(3)}&current=temperature_2m`
+      );
+      const data = await res.json();
+      const temp = data && data.current && data.current.temperature_2m;
+      if (typeof temp === 'number') {
+        show(temp);
+        try { localStorage.setItem('orient.weather', JSON.stringify({ temp, at: Date.now() })); } catch {}
+      }
+    } catch { /* sem dado real, sem bloco de clima */ }
+  }, () => {}, { timeout: 6000, maximumAge: 30 * 60 * 1000 });
+}
+
+/* Home mobile aparece na tela inicial (sem conversa aberta) no celular. */
+function syncMobileHome() {
+  const chat = currentChat();
+  const has = Boolean(chat && chat.messages.length);
+  const open = IS_MOBILE() && !has && !document.body.classList.contains('mc-open');
+  document.body.classList.toggle('mh-open', open);
+  const home = $('#mobileHome');
+  if (home) home.hidden = !open;
+  if (open) { renderMobileGreeting(); refreshInstallUI(); loadWeather(); }
+}
+
+/* Tela de digitar em tela cheia (referência): texto grande + orbe. */
+function syncMobileCompose() {
+  const mc = $('#mobileCompose');
+  const input = $('#mcInput');
+  if (!mc || !input) return;
+  const has = input.value.trim().length > 0 || state.attachments.length > 0;
+  mc.classList.toggle('has-text', has);
+  $('#mcSendBtn').hidden = !has;
+  $('#mcMicBtn').hidden = has;
+  const box = $('#mcAttachments');
+  box.innerHTML = state.attachments.map((a, i) => `
+    <span class="attachment-chip">
+      ${a.kind === 'image' ? `<img src="${a.dataUrl}" alt="">` : ICONS.file}
+      <span class="chip-name" title="${esc(a.name)}">${esc(a.name)}</span>
+      <button data-mc-remove="${i}" aria-label="Remover anexo">${ICONS.x}</button>
+    </span>`).join('');
+  box.querySelectorAll('[data-mc-remove]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.attachments.splice(Number(btn.dataset.mcRemove), 1);
+      renderAttachments(); updateComposerState(); syncMobileCompose();
+    });
+  });
+}
+function openMobileCompose() {
+  const input = $('#mcInput');
+  input.value = $('#input').value;
+  document.body.classList.add('mc-open');
+  $('#mobileCompose').hidden = false;
+  syncMobileHome();
+  syncMobileCompose();
+  setTimeout(() => input.focus(), 60);
+}
+function closeMobileCompose() {
+  $('#input').value = $('#mcInput').value;
+  autogrow();
+  document.body.classList.remove('mc-open');
+  $('#mobileCompose').hidden = true;
+  syncMobileHome();
+}
+async function sendFromMobileCompose() {
+  const text = $('#mcInput').value;
+  if (!text.trim() && !state.attachments.length) return;
+  if (!navigator.onLine) { toast('Sem conexão: a ORIENT precisa de internet para responder.'); return; }
+  $('#input').value = text;
+  $('#mcInput').value = '';
+  document.body.classList.remove('mc-open');
+  $('#mobileCompose').hidden = true;
+  syncMobileHome();
+  await send();
+}
+
+/* Ações reais das pílulas da home. */
+function mobileHomeAction(action) {
+  const prompts = {
+    focus: 'Me ajude a planejar meu foco de hoje: veja minhas tarefas e objetivos abertos e monte blocos de foco realistas.',
+    tasks: 'Resuma minhas tarefas e lembretes abertos, destacando o que é mais urgente.',
+    day: 'Organize meu dia: considere minhas tarefas, objetivos e agendamentos e proponha uma ordem prática para hoje.',
+  };
+  if (action === 'goals') { openPanel('goals'); return; }
+  const prompt = prompts[action];
+  if (!prompt) return;
+  if (!navigator.onLine) { toast('Sem conexão: a ORIENT precisa de internet para responder.'); return; }
+  newChat();
+  $('#input').value = prompt;
+  autogrow();
+  send();
+}
+
+function setupMobile() {
+  const typeBtn = $('#mhTypeBtn');
+  if (typeBtn) typeBtn.addEventListener('click', openMobileCompose);
+  document.querySelectorAll('[data-mh-action]').forEach((btn) => {
+    btn.addEventListener('click', () => mobileHomeAction(btn.dataset.mhAction));
+  });
+  const avatarBtn = $('#mhAvatarBtn');
+  if (avatarBtn) avatarBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openProfileMenu(e.currentTarget);
+  });
+  $('#mcClose').addEventListener('click', closeMobileCompose);
+  $('#mcAttachBtn').addEventListener('click', () => $('#fileInput').click());
+  $('#mcMicBtn').addEventListener('click', () => {
+    $('#input').value = $('#mcInput').value;
+    toggleMic();
+    const sync = setInterval(() => {
+      if (!document.body.classList.contains('mc-open')) { clearInterval(sync); return; }
+      $('#mcInput').value = $('#input').value;
+      syncMobileCompose();
+      if (!recognition) clearInterval(sync);
+    }, 250);
+  });
+  $('#mcSendBtn').addEventListener('click', sendFromMobileCompose);
+  const mcInput = $('#mcInput');
+  mcInput.addEventListener('input', syncMobileCompose);
+  mcInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendFromMobileCompose(); }
+    if (e.key === 'Escape') closeMobileCompose();
+  });
+  /* Anexos escolhidos com a tela de digitar aberta refletem nela. */
+  $('#fileInput').addEventListener('change', () => setTimeout(syncMobileCompose, 350));
+
+  /* Gaveta: arrastar para a esquerda fecha; da borda esquerda abre. */
+  const sidebar = $('#sidebar');
+  let drag = null;
+  sidebar.addEventListener('touchstart', (e) => {
+    if (!IS_MOBILE() || !$('#app').classList.contains('sidebar-open')) return;
+    drag = { x: e.touches[0].clientX, dx: 0 };
+  }, { passive: true });
+  sidebar.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    drag.dx = Math.min(0, e.touches[0].clientX - drag.x);
+    sidebar.classList.add('dragging');
+    sidebar.style.transform = `translateX(${drag.dx}px)`;
+  }, { passive: true });
+  const endDrag = () => {
+    if (!drag) return;
+    sidebar.classList.remove('dragging');
+    sidebar.style.transform = '';
+    if (drag.dx < -70) closeSidebarMobile();
+    drag = null;
+  };
+  sidebar.addEventListener('touchend', endDrag);
+  sidebar.addEventListener('touchcancel', endDrag);
+  let edge = null;
+  document.addEventListener('touchstart', (e) => {
+    if (!IS_MOBILE() || $('#app').classList.contains('sidebar-open')) return;
+    if (document.body.classList.contains('mc-open')) return;
+    const x = e.touches[0].clientX;
+    edge = x <= 24 ? { x } : null;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!edge) return;
+    const dx = e.changedTouches[0].clientX - edge.x;
+    edge = null;
+    if (dx > 70) {
+      $('#app').classList.add('sidebar-open');
+      $('#sidebarOverlay').hidden = false;
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', syncMobileHome);
+  const updateOffline = () => { $('#offlineBar').hidden = navigator.onLine; };
+  window.addEventListener('online', updateOffline);
+  window.addEventListener('offline', updateOffline);
+  updateOffline();
+  syncMobileHome();
+}
+
+/* Atalhos do manifest: /?nova=1 e /?painel=biblioteca */
+function handleLaunchParams() {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.has('nova')) newChat();
+    else if (params.get('painel') === 'biblioteca') openPanel('library');
+    if (params.has('nova') || params.has('painel')) {
+      history.replaceState(null, '', location.pathname);
+    }
+  } catch {}
 }
 
 function init() {
@@ -1800,6 +2111,11 @@ function init() {
   $('#wipeBtn').addEventListener('click', wipeLocalData);
 
   autogrow();
-  input.focus();
+  registerServiceWorker();
+  setupInstall();
+  setupMobile();
+  handleLaunchParams();
+  hideSplash();
+  if (!IS_MOBILE()) input.focus();
 }
 document.addEventListener('DOMContentLoaded', init);
